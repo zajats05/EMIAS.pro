@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Квест по ЕМИАС: стационар PRO</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #081018;
+      --bg-card: #111827;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --warn: #facc15;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1f2933 0, #020617 55%);
+      color: var(--text);
+    }
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px 16px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .title { font-size: 1.4rem; font-weight: 700; }
+    .subtitle { font-size: 0.9rem; color: var(--muted); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15,118,110,0.25);
+      color: #a5f3fc;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+    .badge span { font-size: 1.1rem; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: linear-gradient(145deg, rgba(15,23,42,0.98), rgba(15,23,42,0.96));
+      border-radius: 16px;
+      border: 1px solid rgba(148,163,184,0.25);
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.9);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+
+    h2 { margin: 0 0 10px; font-size: 1.05rem; }
+    h3 { margin: 12px 0 8px; font-size: 0.98rem; }
+    p  { margin: 4px 0 8px; font-size: 0.9rem; line-height: 1.5; color: var(--muted); }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f766e;
+      color: white;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+    }
+    .btn:hover  { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(15,118,110,0.5); }
+    .btn:active { transform: translateY(0); box-shadow: none; }
+    .btn.secondary { background: rgba(148,163,184,0.08); color: var(--muted); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(148,163,184,0.15);
+      color: var(--muted);
+    }
+
+    .progress-bar {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(31,41,55,0.9);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-inner {
+      position: absolute;
+      inset: 0;
+      transform-origin: left;
+      background: linear-gradient(90deg, #22c55e, #06b6d4, #a855f7);
+      transition: transform 0.25s ease-out;
+    }
+
+    .xp {
+      font-size: 0.9rem;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .level {
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      border: 1px solid rgba(148,163,184,0.4);
+      color: var(--muted);
+      background: rgba(15,23,42,0.85);
+    }
+    .chip.done {
+      border-color: rgba(52,211,153,0.9);
+      color: #a7f3d0;
+      background: var(--accent-soft);
+    }
+
+    .task-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .task-title { font-weight: 600; font-size: 0.95rem; }
+    .task-time  { font-size: 0.75rem; color: var(--muted); }
+
+    .question-block {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148,163,184,0.2);
+      background: radial-gradient(circle at top left, rgba(52,211,153,0.08), rgba(15,23,42,0.95));
+    }
+
+    .answers {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .answer {
+      border-radius: 10px;
+      border: 1px solid rgba(148,163,184,0.35);
+      background: rgba(15,23,42,0.85);
+      padding: 6px 10px;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.1s ease, border 0.1s ease, transform 0.05s ease;
+    }
+    .answer:hover  { background: rgba(30,64,175,0.4); transform: translateY(-1px); }
+    .answer.correct { border-color: var(--accent); background: rgba(22,163,74,0.25); }
+    .answer.wrong   { border-color: var(--danger); background: rgba(127,29,29,0.35); }
+
+    .feedback { margin-top: 6px; font-size: 0.82rem; }
+
+    .nav-row {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    ul.checklist {
+      padding-left: 18px;
+      margin: 6px 0 4px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .bonus-box {
+      margin-top: 10px;
+      border-radius: 14px;
+      border: 1px dashed rgba(250,204,21,0.9);
+      padding: 8px 10px;
+      background: radial-gradient(circle at top, rgba(250,204,21,0.18), rgba(15,23,42,0.96));
+      font-size: 0.82rem;
+    }
+
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .badge-card {
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(148,163,184,0.4);
+      background: rgba(15,23,42,0.9);
+      font-size: 0.8rem;
+    }
+    .badge-card.locked { opacity: 0.45; }
+
+    .tiny {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <div class="badge"><span>🩺</span><span>Симулятор постовой медсестры · PRO</span></div>
+        <div class="title">Квест по ЕМИАС: стационарное отделение</div>
+        <div class="subtitle">Углублённое интерактивное пособие для студентов‑медиков</div>
+      </div>
+      <div>
+        <div class="level" id="levelLabel">Уровень 1 · Интерн</div>
+        <div class="xp"><span id="xpLabel">0 / 260 XP</span><span id="badgeCount">Значки: 0 / 6</span></div>
+        <div class="progress-bar"><div class="progress-inner" id="xpBar" style="transform: scaleX(0);"></div></div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <main id="main"></main>
+      <aside>
+        <div class="card">
+          <h2>Легенда квеста</h2>
+          <p>Ты — постовая медсестра в крупном московском стационаре. Ты уже умеешь базово работать в КИС ЕМИАС, сейчас прокачиваешься до уровня уверенного специалиста, который не только вносит данные, но и понимает их влияние на отчётность и безопасность пациента.</p>
+          <p>Проходи миссии, анализируй сложные кейсы, принимай решения и зарабатывай <strong>опыт (XP)</strong> и коллекцию значков.</p>
+          <h3>Структура квеста</h3>
+          <ul class="checklist">
+            <li><strong>Модуль 1</strong> — Размещение и движение пациента (база+).</li>
+            <li><strong>Модуль 2</strong> — Антропометрия, уход и температурный лист (продвинутый).</li>
+            <li><strong>Модуль 3</strong> — Форма 007/у и планшет медсестры (углубление).</li>
+            <li><strong>Модуль 4</strong> — Ошибки и «разбор полётов».</li>
+            <li><strong>Модуль 5</strong> — Коммуникация медсестры через ЕМИАС.</li>
+          </ul>
+          <p class="tiny">Общее время прохождения — около 90–100 минут. Прогресс сохраняется в браузере (localStorage).</p>
+        </div>
+
+        <div class="card">
+          <h2>Прогресс по модулям</h2>
+          <div class="chip-row" id="moduleChips">
+            <span class="chip" data-module="1">Модуль 1</span>
+            <span class="chip" data-module="2">Модуль 2</span>
+            <span class="chip" data-module="3">Модуль 3</span>
+            <span class="chip" data-module="4">Модуль 4</span>
+            <span class="chip" data-module="5">Модуль 5</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Коллекция значков</h2>
+          <div class="badge-grid" id="badgeGrid">
+            <div class="badge-card locked" data-badge="rookie">
+              <strong>Первый пациент</strong><br/>Справься с кейсом про размещение двух однофамильцев.
+            </div>
+            <div class="badge-card locked" data-badge="flow">
+              <strong>Гуру движений</strong><br/>Идеально оформи сложный перевод через ОРИТ.
+            </div>
+            <div class="badge-card locked" data-badge="metrics">
+              <strong>Мастер антропометрии</strong><br/>Корректно работай с ИМТ и динамикой массы.
+            </div>
+            <div class="badge-card locked" data-badge="care">
+              <strong>Сестринский герой</strong><br/>Выстрои грамотную документацию ухода.
+            </div>
+            <div class="badge-card locked" data-badge="temp">
+              <strong>Хранитель температур</strong><br/>Веди сложный температурный лист без дыр.
+            </div>
+            <div class="badge-card locked" data-badge="report">
+              <strong>Повелитель 007/у</strong><br/>Научись находить и исправлять отчётные ошибки.
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const modules = [
+      {
+        id: 1,
+        title: 'Модуль 1. Размещение и движение пациента (база+)',
+        estMinutes: 25,
+        steps: [
+          {
+            id: '1-1',
+            title: 'Дилемма размещения: две Ивановы',
+            time: '12 мин',
+            xp: 35,
+            badge: 'rookie',
+            html: `
+              <p><strong>Ситуация.</strong> В приёмное отделение поступили два пациента с одинаковым ФИО: Иванова Мария Петровна 1948 г.р. и Иванова Мария Петровна 1995 г.р. Обе направлены в терапевтическое отделение, но в направлениях указаны разные диагнозы.</p>
+              <p><strong>Твоя задача</strong> — разместить каждую пациентку на свою койку и не перепутать их карты.</p>
+              <div class="question-block">
+                <div class="task-header">
+                  <div class="task-title">Какая последовательность действий минимизирует риск ошибки?</div>
+                  <div class="task-time">Выбери один вариант</div>
+                </div>
+                <div class="answers" data-correct="c">
+                  <div class="answer" data-key="a"><span>а) Разместить первую попавшуюся Иванову на свободную койку, вторую добавить позже, когда будет время.</span></div>
+                  <div class="answer" data-key="b"><span>б) Открыть обе карты, сравнить только диагнозы и по ним разнести по палатам, дату рождения можно не проверять.</span></div>
+                  <div class="answer" data-key="c"><span>в) На вкладке «Неразмещённые» по очереди открыть каждую Иванову, сверить ФИО, дату рождения и номер направления → затем через форму «Размещение пациента» выбрать отделение, палату и свободную койку для КАЖДОЙ отдельно.</span></div>
+                </div>
+                <div class="feedback"></div>
+              </div>
+              <div class="bonus-box">
+                <strong>Важно.</strong> Работа с однофамильцами — типичная ситуация в стационаре. Ошибка на этапе размещения может привести к неверным назначениям и проблемам с отчётностью.</div>
+            `
+          },
+          {
+            id: '1-2',
+            title: 'Переполненное отделение: поиск койки',
+            time: '13 мин',
+            xp: 35,
+            html: `
+              <p><strong>Ситуация.</strong> В отделении почти нет свободных коек. Врач просит тебя оценить, есть ли возможность разместить ещё одного пациента без нарушения норм по профилю и полу.</p>
+              <div class="question-block">
+                <div class="task-header">
+                  <div class="task-title">Какой алгоритм поиска свободной койки в ЕМИАС будет оптимальным?</div>
+                </div>
+                <div class="answers" data-correct="b">
+                  <div class="answer" data-key="a"><span>а) Обойти все палаты лично и записать на листочке, где есть места, а потом внести в систему.</span></div>
+                  <div class="answer" data-key="b"><span>б) Открыть форму «Размещение пациента» → выбрать нужное отделение → просмотреть статусы коек по палатам, учитывая профиль и пол пациентов.</span></div>
+                  <div class="answer" data-key="c"><span>в) Сформировать форму 007/у и по общему числу коек решить, что место точно найдётся.</span></div>
+                </div>
+                <div class="feedback"></div>
+              </div>
+            `
+          },
+          {
+            id: '1-3',
+            title: 'Сложный перевод: ОРИТ → профильное отделение',
+            time: '15 мин',
+            xp: 45,
+            badge: 'flow',
+            html: `
+              <p><strong>Ситуация.</strong> Пациента после стабилизации переводят из ОРИТ в кардиологическое отделение. При этом он уже был ранее в терапии. Важно, чтобы цепочка движений пациента отразилась корректно.</p>
+              <p><strong>Твоя роль</strong> — оформить перевод так, чтобы история была непрерывной и понятной для отчётов.</p>
+              <div class="question-block">
+                <div class="task-header">
+                  <div class="task-title">Как оформить движение, чтобы история была непрерывной?</div>
+                </div>
+                <div class="answers" data-correct="b">
+                  <div class="answer" data-key="a"><span>а) Выписать пациента из ОРИТ и завести его заново как нового пациента в кардиологию.</span></div>
+                  <div class="answer" data-key="b"><span>б) В журнале ОРИТ: выбрать пациента → «Движение» → «Перевод в отделение» → указать кардиологию, дату и время → в кардиологии выполнить «Размещение на койку».</span></div>
+                  <div class="answer" data-key="c"><span>в) Просто перенести пациента в другую палату внутри ОРИТ, а кардиологам сообщить устно.</span></div>
+                </div>
+                <div class="feedback"></div>
+              </div>
+              <div class="bonus-box"><strong>Разбор.</strong> Неправильно оформленный перевод разрывает цепочку пребывания и искажает показатели формы 007/у и статистики отделений.</div>
+            `
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Модуль 2. Антропометрия, уход и температурный лист (продвинутый)',
+        estMinutes: 30,
+        steps: [
+          {
+            id: '2-1',
+            title: 'Антропометрия + расчёт риска',
+            time: '12 мин',
+            xp: 40,
+            badge: 'metrics',
+            html: `
+              <p><strong>Ситуация.</strong> Пациентка: рост 160 см, масса 104 кг. Врач просит оценить риск осложнений и внимательно вести динамику массы тела.</p>
+              <div class="question-block">
+                <div class="task-header">
+                  <div class="task-title">Что из перечисленного ты сделаешь в ЕМИАС?</div>
+                  <div class="task-time">Можно выбрать несколько вариантов</div>
+                </div>
+                <div class="answers multi" data-correct="acd">
+                  <div class="answer" data-key="a"><span>а) На вкладке «Антропометрические данные» внесу рост, массу и дату измерения.</span></div>
+                  <div class="answer" data-key="b"><span>б) Перепишу данные в тетрадь, в ЕМИАС это не важно.</span></div>
+                  <div class="answer" data-key="c"><span>в) При наличии поля ИМТ проверю, автоматически ли он посчитался, и обращу внимание врача на высокий показатель.</span></div>
+                  <div class="answer" data-key="d"><span>г) Буду регулярно вносить новые измерения массы тела, не удаляя старые записи.</span></div>
+                </div>
+                <div class="feedback"></div>
+              </div>
+            `
+          },
+          {
+            id: '2-2',
+            title: 'Уход: неполная документация',
+            time: '10 мин',
+            xp: 35,
+            badge: 'care',
+            html: `
+              <p><strong>Ситуация.</strong> В отделении проводится проверка качества сестринской документации. Выявлено, что осмотры на педикулёз и смена постельного белья выполнялись, но не всегда отражались в ЕМИАС.</p>
+              <div class="question-block">
+                <div class="task-header">
+                  <div class="task-title">Какая стратегия исправления ситуации будет грамотной?</div>
+                </div>
+                <div class="answers" data-correct="c">
+                  <div class="answer" data-key="a"><span>а) Задним числом внести всё сразу за месяц, без привязки к реальным датам.</span></div>
+                  <div class="answer" data-key="b"><span>б) Ничего не менять в ЕМИАС, но усилить бумажные записи в истории болезни.</span></div>
+                  <div class="answer" data-key="c"><span>в) С текущего дня строго документировать каждую процедуру в разделе «Сестринский уход / Манипуляции» с реальной датой и временем, а по прошлому периоду оформить официальное объяснение.</span></div>
+                </div>
+                <div class="feedback"></div>
+              </div>
+            `
+          },
+          {
+            id: '2-3',
+            title: 'Температурный лист: динамика и сигналы',
+            time: '13 мин',
+            xp: 40,
+            badge: 'temp',
+            html: `
+              <p><strong>Ситуация.</strong> У пациента температура: утром 37,2, днём 37,8, вечером 38,5. Он получает антибиотикотерапию. Врач просит тщательно отслеживать динамику и фиксировать все показатели.</p>
+              <div class="question-block">
+                <div class="task-header">
+                  <div class="task-title">Что именно ты внесёшь в температурный лист?</div>
+                </div>
+                <div class="answers multi" data-correct="acd">
+                  <div class="answer" data-key="a"><span>а) Все значения температуры с указанием времени измерения.</span></div>
+                  <div class="answer" data-key="b"><span>б) Только вечерний показатель, чтобы не загромождать таблицу.</span></div>
+                  <div class="answer" data-key="c"><span>в) Пульс и АД, если это предусмотрено формой листа в ЕМИАС.</span></div>
+                  <div class="answer" data-key="d"><span>г) Комментарий при резком подъёме температуры (если поле комментариев есть), с фиксацией факта информирования врача.</span></div>
+                </div>
+                <div class="feedback"></div>
+              </div>
+            `
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: 'Модуль 3. Форма 007/у и планшет медсестры (углубление)',
+        estMinutes: 25,
+        steps: [
+          {
+            id: '3-1',
+            title: 'Форма 007/у: ищем ошибку',
+            time: '12 мин',
+            xp: 40,
+            badge: 'report',
+            html: `
+              <p><strong>Ситуация.</strong> При формировании формы 007/у за сутки старшая медсестра замечает: по отчёту пациентов в отделении больше, чем фактически в палатах.</p>
+              <div class="question-block">
+                <div class="task-header">
+                  <div class="task-title">Что ты проверишь в ЕМИАС в первую очередь?</div>
+                </div>
+                <div class="answers" data-correct="b">
+                  <div class="answer" data-key="a"><span>а) Настройки принтера — возможно, он плохо распечатал отчёт.</span></div>
+                  <div class="answer" data-key="b"><span>б) Корректность оформленных переводов и выписок за этот день: нет ли пациентов, которые фактически переведены/выписаны, но в системе продолжают числиться в отделении.</span></div>
+                  <div class="answer" data-key="c"><span>в) Цвет стен в ординаторской, чтобы понять, не мешает ли он концентрации.</span></div>
+                </div>
+                <div class="feedback"></div>
+              </div>
+            `
+          },
+          {
+            id: '3-2',
+            title: 'Планшет: быстрый ответ врачу',
+            time: '8 мин',
+            xp: 30,
+            html: `
+              <p><strong>Ситуация.</strong> Врач на обходе спрашивает: «Готовы ли результаты КТ у пациента Петрова?». Ты с планшетом ЕМИАС.</p>
+              <div class="question-block">
+                <div class="task-header">
+                  <div class="task-title">Какой маршрут по интерфейсу будет самым быстрым и логичным?</div>
+                </div>
+                <div class="answers" data-correct="c">
+                  <div class="answer" data-key="a"><span>а) Сначала открыть раздел «Пациенты», найти Петрова, затем выйти из приложения и позвонить в рентген.</span></div>
+                  <div class="answer" data-key="b"><span>б) Запомнить вопрос, а ответить врачу позже, когда окажешься у поста.</span></div>
+                  <div class="answer" data-key="c"><span>в) В мобильном интерфейсе открыть «Пациенты» → выбрать Петрова → перейти на вкладку «Исследования» и посмотреть статус КТ (назначено/выполнено/есть результат).</span></div>
+                </div>
+                <div class="feedback"></div>
+              </div>
+            `
+          },
+          {
+            id: '3-3',
+            title: 'Финальный квиз по отчётам',
+            time: '10 мин',
+            xp: 45,
+            html: `
+              <p><strong>Финальный квиз.</strong> Нужно выбрать действия, которые помогают поддерживать отчётность по движению пациентов без ошибок.</p>
+              <div class="question-block">
+                <div class="task-header">
+                  <div class="task-title">Отметь верные варианты.</div>
+                  <div class="task-time">Несколько правильных ответов</div>
+                </div>
+                <div class="answers multi" data-correct="acd">
+                  <div class="answer" data-key="a"><span>а) Своевременно оформлять переводы и выписки в ЕМИАС.</span></div>
+                  <div class="answer" data-key="b"><span>б) При большом потоке пациентов заполнять всё в конце недели по памяти.</span></div>
+                  <div class="answer" data-key="c"><span>в) Перед формированием формы 007/у проверять «подозрительные» записи (дубли, пациенты без палаты).</span></div>
+                  <div class="answer" data-key="d"><span>г) Сообщать старшей медсестре о найденных неточностях в отчёте и при необходимости корректировать данные в системе.</span></div>
+                </div>
+                <div class="feedback"></div>
+              </div>
+            `
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: 'Модуль 4. Ошибки и «разбор полётов»',
+        estMinutes: 25,
+        steps: [
+          {
+            id: '4-1',
+            title: 'Неправильно размещённый пациент',
+            time: '12 мин',
+            xp: 40,
+            html: `
+              <p><strong>Ситуация.</strong> Ты обнаружила, что пациента по ошибке разместили на койку в хирургическом отделении, хотя фактически он лежит в терапии.</p>
+              <div class="question-block">
+                <div class="task-header">
+                  <div class="task-title">Как действовать правильно?</div>
+                </div>
+                <div class="answers" data-correct="b">
+                  <div class="answer" data-key="a"><span>а) Ничего не исправлять, чтобы не «портить» статистику хирургии.</span></div>
+                  <div class="answer" data-key="b"><span>б) Согласовать с врачом/старшей медсестрой и корректно оформить переводы: из хирургии → в терапию, с указанием реальной даты и времени, затем разместить на фактическую койку.</span></div>
+                  <div class="answer" data-key="c"><span>в) Удалить запись о пациенте и создать его заново в нужном отделении.</span></div>
+                </div>
+                <div class="feedback"></div>
+              </div>
+            `
+          },
+          {
+            id: '4-2',
+            title: 'Пропущенное измерение температуры',
+            time: '8 мин',
+            xp: 30,
+            html: `
+              <p><strong>Ситуация.</strong> В температурном листе пропущено вечернее измерение. Пациента уже измерили, но забыли внести в ЕМИАС.</p>
+              <div class="question-block">
+                <div class="task-header">
+                  <div class="task-title">Как лучше исправить ситуацию?</div>
+                </div>
+                <div class="answers" data-correct="c">
+                  <div class="answer" data-key="a"><span>а) Оставить лист как есть — одно пропущенное значение ничего не меняет.</span></div>
+                  <div class="answer" data-key="b"><span>б) Внести температуру, но поставить условное время, которое удобно медсестре.</span></div>
+                  <div class="answer" data-key="c"><span>в) Внести реальное значение с максимально точным временем, указав при необходимости комментарий и проинформировав старшую медсестру о пропуске.</span></div>
+                </div>
+                <div class="feedback"></div>
+              </div>
+            `
+          },
+          {
+            id: '4-3',
+            title: 'Документальная безопасность',
+            time: '10 мин',
+            xp: 40,
+            html: `
+              <p><strong>Кейс.</strong> Пациент или его родственники требуют показать все записи ухода за последние дни, включая смену белья и осмотр на педикулёз.</p>
+              <div class="question-block">
+                <div class="task-header">
+                  <div class="task-title">Что поможет тебе чувствовать себя защищённо в этой ситуации?</div>
+                  <div class="task-time">Несколько правильных ответов</div>
+                </div>
+                <div class="answers multi" data-correct="acd">
+                  <div class="answer" data-key="a"><span>а) Регулярное и честное внесение процедур ухода в ЕМИАС с датой, временем и ФИО исполнителя.</span></div>
+                  <div class="answer" data-key="b"><span>б) Устные рассказы о том, что «мы всё делали», без документальных подтверждений.</span></div>
+                  <div class="answer" data-key="c"><span>в) Возможность распечатать из системы журнал манипуляций по пациенту.</span></div>
+                  <div class="answer" data-key="d"><span>г) Согласованные с администрацией алгоритмы ответов на запросы пациента и проверяющих.</span></div>
+                </div>
+                <div class="feedback"></div>
+              </div>
+            `
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: 'Модуль 5. Коммуникация медсестры и команды через ЕМИАС',
+        estMinutes: 20,
+        steps: [
+          {
+            id: '5-1',
+            title: 'Командная работа: кто за что отвечает',
+            time: '8 мин',
+            xp: 30,
+            html: `
+              <p><strong>Ситуация.</strong> В отделении несколько медсестёр в смену. Часть назначений дублируется, часть теряется в потоке.</p>
+              <div class="question-block">
+                <div class="task-header">
+                  <div class="task-title">Какие действия улучшат командную работу через ЕМИАС?</div>
+                  <div class="task-time">Несколько правильных ответов</div>
+                </div>
+                <div class="answers multi" data-correct="acd">
+                  <div class="answer" data-key="a"><span>а) Использовать журналы назначений и процедур в ЕМИАС как основной источник правды, а не личные блокноты.</span></div>
+                  <div class="answer" data-key="b"><span>б) Каждый ведёт свою тетрадь, а в систему вносит данные в конце смены.</span></div>
+                  <div class="answer" data-key="c"><span>в) Договориться, кто и в какое время сверяет выполнение назначений по системе.</span></div>
+                  <div class="answer" data-key="d"><span>г) Обсуждать на летучках типичные ошибки в документации и вместе искать решения.</span></div>
+                </div>
+                <div class="feedback"></div>
+              </div>
+            `
+          },
+          {
+            id: '5-2',
+            title: 'Коммуникация с врачом через данные',
+            time: '12 мин',
+            xp: 40,
+            html: `
+              <p><strong>Ситуация.</strong> Тебе нужно сообщить врачу о пациенте с нестабильной температурой и давлением. Важно не просто «пожаловаться», а дать конкретику.</p>
+              <div class="question-block">
+                <div class="task-header">
+                  <div class="task-title">Как использовать ЕМИАС, чтобы общение было профессиональным?</div>
+                </div>
+                <div class="answers" data-correct="c">
+                  <div class="answer" data-key="a"><span>а) Сказать: «Он какой-то не такой, посмотрите сами».</span></div>
+                  <div class="answer" data-key="b"><span>б) Показать только бумажный листок с отдельными цифрами.</span></div>
+                  <div class="answer" data-key="c"><span>в) Открыть температурный лист и последние записи АД в ЕМИАС и, опираясь на конкретные значения и время, кратко описать динамику врачу.</span></div>
+                </div>
+                <div class="feedback"></div>
+              </div>
+            `
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'emiasQuestState_v2_pro';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { completed: {}, xp: 0, badges: {}, currentModule: 1 };
+        return JSON.parse(raw);
+      } catch(e) {
+        return { completed: {}, xp: 0, badges: {}, currentModule: 1 };
+      }
+    }
+    let state = loadState();
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function gainXP(amount) {
+      state.xp = Math.min(260, state.xp + amount);
+      saveState();
+      renderSidebar();
+    }
+    function toggleBadge(id, on=true) {
+      if (on) state.badges[id] = true; else delete state.badges[id];
+      saveState();
+      renderSidebar();
+    }
+    function markStepCompleted(stepId) {
+      state.completed[stepId] = true;
+      saveState();
+      renderSidebar();
+    }
+    function isStepCompleted(stepId) { return !!state.completed[stepId]; }
+
+    function getLevel(xp) {
+      if (xp >= 210) return { label: 'Уровень 4 · Наставник', max: 260 };
+      if (xp >= 140) return { label: 'Уровень 3 · Старшая медсестра', max: 260 };
+      if (xp >= 70)  return { label: 'Уровень 2 · Медсестра стационара', max: 260 };
+      return { label: 'Уровень 1 · Интерн', max: 260 };
+    }
+
+    function renderSidebar() {
+      const levelInfo = getLevel(state.xp);
+      document.getElementById('levelLabel').textContent = levelInfo.label;
+      document.getElementById('xpLabel').textContent  = state.xp + ' / ' + levelInfo.max + ' XP';
+      document.getElementById('xpBar').style.transform = 'scaleX(' + (state.xp / levelInfo.max) + ')';
+
+      const allBadgeCards = document.querySelectorAll('.badge-card');
+      let count = 0;
+      allBadgeCards.forEach(card => {
+        const id = card.getAttribute('data-badge');
+        if (state.badges[id]) {
+          card.classList.remove('locked');
+          card.style.borderColor = 'rgba(52,211,153,0.9)';
+          card.style.boxShadow  = '0 0 10px rgba(52,211,153,0.4)';
+          count++;
+        } else {
+          card.classList.add('locked');
+          card.style.boxShadow = 'none';
+        }
+      });
+      document.getElementById('badgeCount').textContent = 'Значки: ' + count + ' / ' + allBadgeCards.length;
+
+      const chips = document.querySelectorAll('#moduleChips .chip');
+      chips.forEach(chip => {
+        const mid = Number(chip.getAttribute('data-module'));
+        const mod = modules.find(m => m.id === mid);
+        if (!mod) return;
+        const total = mod.steps.length;
+        const done  = mod.steps.filter(s => state.completed[s.id]).length;
+        chip.classList.toggle('done', done === total);
+        chip.textContent = 'Модуль ' + mid + ' (' + done + '/' + total + ')';
+      });
+    }
+
+    const mainEl = document.getElementById('main');
+
+    function renderModules() {
+      mainEl.innerHTML = '';
+      modules.forEach(mod => {
+        const card = document.createElement('section');
+        card.className = 'card';
+        const doneSteps = mod.steps.filter(s => state.completed[s.id]).length;
+        card.innerHTML = `<h2>${mod.title}</h2><p>Ориентировочное время: ~${mod.estMinutes} минут. Прогресс по модулю: ${doneSteps}/${mod.steps.length}.</p>`;
+        mod.steps.forEach((step, idx) => {
+          const stepDiv = document.createElement('div');
+          stepDiv.className = 'question-block';
+          const completed = isStepCompleted(step.id);
+          stepDiv.innerHTML =
+            `<div class="task-header">
+               <div>
+                 <div class="task-title">${idx + 1}. ${step.title}</div>
+                 <div class="task-time">${step.time} · ${step.xp || 0} XP</div>
+               </div>
+               <div class="pill">${completed ? '✅ выполнено' : '▶ начать'}</div>
+             </div>`;
+          stepDiv.style.cursor = 'pointer';
+          stepDiv.addEventListener('click', () => openStep(mod.id, step.id));
+          card.appendChild(stepDiv);
+        });
+        mainEl.appendChild(card);
+      });
+    }
+
+    function openStep(moduleId, stepId) {
+      const mod  = modules.find(m => m.id === moduleId);
+      const step = mod.steps.find(s => s.id === stepId);
+      state.currentModule = moduleId;
+      saveState();
+
+      mainEl.innerHTML = '';
+      const card = document.createElement('section');
+      card.className = 'card';
+      card.innerHTML =
+        `<div class="task-header">
+           <div>
+             <div class="pill">Модуль ${moduleId}</div>
+             <h2>${step.title}</h2>
+           </div>
+           <div class="task-time">${step.time} · ${step.xp || 0} XP</div>
+         </div>
+         ${step.html}
+         <div class="nav-row">
+           <button class="btn secondary" id="backBtn">← К списку модулей</button>
+         </div>`;
+      mainEl.appendChild(card);
+      document.getElementById('backBtn').addEventListener('click', renderModules);
+      attachQuestionLogic(card, step);
+    }
+
+    function attachQuestionLogic(root, step) {
+      const blocks = root.querySelectorAll('.answers');
+      blocks.forEach(block => {
+        const correct = block.getAttribute('data-correct');
+        const multi   = block.classList.contains('multi');
+        const fb      = block.parentElement.querySelector('.feedback');
+        const answers = block.querySelectorAll('.answer');
+
+        answers.forEach(ans => {
+          ans.addEventListener('click', () => {
+            if (!multi) {
+              answers.forEach(a => a.classList.remove('correct', 'wrong'));
+              const key = ans.getAttribute('data-key');
+              if (key === correct) {
+                ans.classList.add('correct');
+                fb.textContent = 'Отлично! Это правильный выбор.';
+                fb.style.color = '#bbf7d0';
+                if (!isStepCompleted(step.id)) {
+                  markStepCompleted(step.id);
+                  if (step.xp)   gainXP(step.xp);
+                  if (step.badge) toggleBadge(step.badge, true);
+                }
+              } else {
+                ans.classList.add('wrong');
+                fb.textContent = 'Не совсем так. Подумай ещё, как это влияет на безопасность пациента и отчётность.';
+                fb.style.color = '#fecaca';
+              }
+            } else {
+              ans.classList.toggle('correct');
+              const selectedKeys = Array.from(answers)
+                .filter(a => a.classList.contains('correct'))
+                .map(a => a.getAttribute('data-key'))
+                .sort()
+                .join('');
+              if (!selectedKeys) {
+                fb.textContent = '';
+                return;
+              }
+              if (selectedKeys === correct) {
+                fb.textContent = 'Комбо! Ты выбрал(а) оптимальный набор действий для идеальной смены.';
+                fb.style.color = '#bbf7d0';
+                if (!isStepCompleted(step.id)) {
+                  markStepCompleted(step.id);
+                  if (step.xp)   gainXP(step.xp);
+                  if (step.badge) toggleBadge(step.badge, true);
+                }
+              } else {
+                fb.textContent = 'Часть действий верная, но что‑то лишнее или не хватает. Попробуй скорректировать выбор.';
+                fb.style.color = '#fee2e2';
+              }
+            }
+          });
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderModules();
+      renderSidebar();
+      document.getElementById('moduleChips').addEventListener('click', e => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        const mid = Number(chip.getAttribute('data-module'));
+        const mod = modules.find(m => m.id === mid);
+        if (!mod) return;
+        openStep(mid, mod.steps[0].id);
+      });
+    });
+  </script>
+</body>
+</html>
